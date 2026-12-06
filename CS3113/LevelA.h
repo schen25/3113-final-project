@@ -1,7 +1,7 @@
 #ifndef LEVELA_H
 #define LEVELA_H
 
-#include "Scene.h"
+#include "Menu.h"
 
 constexpr int LEVEL_WIDTH  =  19,
               LEVEL_HEIGHT =  14;

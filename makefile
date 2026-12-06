@@ -26,6 +26,11 @@ ifeq ($(wildcard CS3113/Scene.cpp),CS3113/Scene.cpp)
     SRCS += CS3113/Scene.cpp
 endif
 
+# Add the Menu library if it exists
+ifeq ($(wildcard CS3113/Menu.cpp),CS3113/Menu.cpp)
+    SRCS += CS3113/Menu.cpp
+endif
+
 # Add the LevelA library if it exists
 ifeq ($(wildcard CS3113/LevelA.cpp),CS3113/LevelA.cpp)
     SRCS += CS3113/LevelA.cpp

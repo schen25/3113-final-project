@@ -5,26 +5,26 @@
 
 struct GameState
 {
-    Entity *player;
-    Entity *npc;
-    Map    *map;
-    Entity *painting;
-    Entity *dialogueBox;
+    Entity *player = nullptr;
+    Entity *npc = nullptr;
+    Map    *map = nullptr;
+    Entity *painting = nullptr;
+    Entity *dialogueBox = nullptr;
 
-    Entity *shelfAtoG;
-    Entity *shelfHtoM;
-    Entity *shelfNtoS;
-    Entity *shelfTtoZ;
+    Entity *shelfAtoG = nullptr;
+    Entity *shelfHtoM = nullptr;
+    Entity *shelfNtoS = nullptr;
+    Entity *shelfTtoZ = nullptr;
 
-    Entity *shelfX;
+    Entity *shelfX = nullptr;
 
-    Entity *openBook;
-    Entity *openBookX;
+    Entity *openBook = nullptr;
+    Entity *openBookX = nullptr;
 
-    Entity *redKey;
-    Entity *yellowKey;
-    Entity *greenKey;
-    Entity *blueKey;
+    Entity *redKey = nullptr;
+    Entity *yellowKey = nullptr;
+    Entity *greenKey = nullptr;
+    Entity *blueKey = nullptr;
 
     bool closeupShelfAtoG = false;
     bool closeupShelfHtoM = false;

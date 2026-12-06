@@ -53,7 +53,8 @@ void switchToScene(Scene *scene)
     if (gCurrentScene) gCurrentScene->shutdown();
     gCurrentScene = scene;
     gCurrentScene->initialise();
-    gCamera.target = gCurrentScene->getState().player->getPosition();
+    if (gCurrentScene->getState().player) gCamera.target = gCurrentScene->getState().player->getPosition();
+    else gCamera.target = {ORIGIN.x, ORIGIN.y};
 }
 
 void initialise()
@@ -63,10 +64,11 @@ void initialise()
 
     gShader.load("shaders/vertex.glsl", "shaders/fragment.glsl");
 
+    gLevels[MENU] = new Menu(ORIGIN, "#7e4544");
     gLevels[LEVEL_A] = new LevelA(ORIGIN, "#7e4544");
     gLevels[LEVEL_B] = new LevelB(ORIGIN, "#011627");
 
-    switchToScene(gLevels[LEVEL_A]);
+    switchToScene(gLevels[MENU]);
 
     gCamera.offset   = ORIGIN;
     gCamera.rotation = 0.0f;
@@ -100,8 +102,12 @@ void update()
     {
         gCurrentScene->update(FIXED_TIMESTEP);
 
-        Vector2 cameraTarget = { gCurrentScene->getState().player->getPosition().x,
-                                 gCurrentScene->getState().player->getPosition().y };
+        Vector2 cameraTarget;
+        
+        if (gCurrentScene->getState().player) 
+            cameraTarget= { gCurrentScene->getState().player->getPosition().x,
+                            gCurrentScene->getState().player->getPosition().y };
+        else cameraTarget = {ORIGIN.x, ORIGIN.y};
         
         if (gCurrentScene==gLevels[LEVEL_A]){
             if (gCurrentScene->getState().closeupShelfAtoG ||
@@ -117,7 +123,7 @@ void update()
 
         panCamera(&gCamera, &cameraTarget);
 
-        gLightPosition = gCurrentScene->getState().player->getPosition();
+        if (gCurrentScene->getState().player) gLightPosition = gCurrentScene->getState().player->getPosition();
 
         deltaTime -= FIXED_TIMESTEP;
     }
