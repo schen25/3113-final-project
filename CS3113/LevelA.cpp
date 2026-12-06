@@ -309,6 +309,178 @@ void LevelA::render()
     }
 }
 
+void LevelA::processInput(){
+    mGameState.player->resetMovement();
+    Vector2 mousePosition = GetMousePosition();
+
+    if (!(mGameState.dialogueBox->isActive()) &&
+        !(mGameState.closeupShelfAtoG || 
+            mGameState.closeupShelfHtoM ||
+            mGameState.closeupShelfNtoS ||
+            mGameState.closeupShelfTtoZ) 
+        ){
+        if      (IsKeyDown(KEY_A)) mGameState.player->moveLeft();
+        else if (IsKeyDown(KEY_D)) mGameState.player->moveRight();
+        else if (IsKeyDown(KEY_W)) mGameState.player->moveUp();
+        else if (IsKeyDown(KEY_S)) mGameState.player->moveDown();
+    }
+
+    if (GetLength(mGameState.player->getMovement()) > 1.0f) 
+        mGameState.player->normaliseMovement();
+    
+    if (IsKeyPressed(KEY_E)){
+        if (mGameState.npc->getAIState() == WAITING && 
+            !mGameState.dialogueBox->isActive()){
+            mGameState.dialogueBox->activate();
+        }
+    }
+    
+    if (IsKeyPressed(KEY_ENTER)){
+        if (mGameState.dialogueBox->isActive()){
+            mGameState.dialogueBox->deactivate();
+        }
+    }
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        if (!mGameState.dialogueBox->isActive()){
+            if (mGameState.closeupShelfAtoG || 
+                mGameState.closeupShelfHtoM ||
+                mGameState.closeupShelfNtoS ||
+                mGameState.closeupShelfTtoZ ){
+                // if currently in closeup view of a shelf
+
+                if (mGameState.closeupOpenBook){
+                    // if the close button (for open book) is pressed
+                    if (mousePosition.x >= ORIGIN.x - SCREEN_WIDTH/2.0f + 130 && mousePosition.x <= ORIGIN.x - SCREEN_WIDTH/2.0f + 170 &&
+                        mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 50 && mousePosition.y <= ORIGIN.y - SCREEN_HEIGHT/2.0f + 90){
+                        setCloseupOpenBook(false);
+
+                        mGameState.redKey->deactivate();
+                        mGameState.yellowKey->deactivate();
+                        mGameState.greenKey->deactivate();
+                        mGameState.blueKey->deactivate();
+                    }
+                    // if player clicks on red key
+                    else if (mGameState.redKey->isActive() && 
+                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
+                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                        PlaySound(mGameState.collectSound);
+                         claimRedKey();
+                    }
+                    // if player clicks on yellow key
+                    else if (mGameState.yellowKey->isActive() && 
+                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
+                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                        PlaySound(mGameState.collectSound);
+                         claimYellowKey();
+                    }
+                    // if player clicks on green key
+                    else if (mGameState.greenKey->isActive() && 
+                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
+                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                        PlaySound(mGameState.collectSound);
+                         claimGreenKey();
+                    }
+                    // if player clicks on blue key
+                    else if (mGameState.blueKey->isActive() && 
+                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
+                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                        PlaySound(mGameState.collectSound);
+                         claimBlueKey();
+                    }
+                }
+                // if the close button (for the shelf closeup) is pressed
+                else if (mousePosition.x >= ORIGIN.x - SCREEN_WIDTH/2.0f + 10 && mousePosition.x <= ORIGIN.x - SCREEN_WIDTH/2.0f + 50 &&
+                    mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y - SCREEN_HEIGHT/2.0f + 50){
+                    setCloseupShelfAtoG(false);
+                    setCloseupShelfHtoM(false);
+                    setCloseupShelfNtoS(false);
+                    setCloseupShelfTtoZ(false);
+                }
+                // if book is pressed
+                else if (mousePosition.x >= ORIGIN.x - SCREEN_WIDTH/2.0f + 10 && mousePosition.x <= ORIGIN.x + SCREEN_WIDTH/2.0f + 10 &&
+                mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){
+                    setCloseupOpenBook(true);
+                    PlaySound(mGameState.pageSound);
+
+                    // if green O book is pressed
+                    if (mGameState.closeupShelfNtoS &&
+                            mousePosition.x >= ORIGIN.x - 100.0f && mousePosition.x <= ORIGIN.x &&
+                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            // show the key if it hasn't been discovered yet
+                            if (!mGameState.claimedGreenKey)mGameState.greenKey->activate();
+                    }
+                    // if blue U book is pressed
+                    else if (mGameState.closeupShelfTtoZ &&
+                            mousePosition.x >= ORIGIN.x - 300.0f && mousePosition.x <= ORIGIN.x - 200.0f &&
+                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            // show the key if it hasn't been discovered yet
+                            if (!mGameState.claimedBlueKey)mGameState.blueKey->activate();
+                    }
+                    // if red V book is pressed
+                    else if (mGameState.closeupShelfTtoZ &&
+                            mousePosition.x >= ORIGIN.x - 200.0f && mousePosition.x <= ORIGIN.x - 100.0f &&
+                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+
+                            // show the key if it hasn't been discovered yet
+                            if (!mGameState.claimedRedKey)mGameState.redKey->activate();
+                    }
+                    // if yellow/orange X book is pressed
+                    else if (mGameState.closeupShelfTtoZ &&
+                            mousePosition.x >= ORIGIN.x + 300.0f && mousePosition.x <= ORIGIN.x + 400.0f &&
+                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            // show the key if it hasn't been discovered yet
+                            if (!mGameState.claimedYellowKey)mGameState.yellowKey->activate();
+                    }
+                }  
+            }
+            else { // currently outside closeup view
+                // get absolute mouse position based on whole map
+                mousePosition.x -= ORIGIN.x - mGameState.player->getPosition().x;
+                mousePosition.y -= ORIGIN.y - mGameState.player->getPosition().y;
+                
+                Vector2 shelfAtoGPos = { ORIGIN.x -75.0f*2.0f, ORIGIN.y-75.0f*1.5f};
+                Vector2 shelfHtoMPos = { ORIGIN.x +75.0f*3.0f, ORIGIN.y-75.0f*1.5f};
+                Vector2 shelfNtoSPos = { ORIGIN.x -75.0f*2.0f, ORIGIN.y+75.0f*1.5f};
+                Vector2 shelfTtoZPos = { ORIGIN.x +75.0f*3.0f, ORIGIN.y+75.0f*1.5f};
+
+                // shelf A to G
+                if (mousePosition.x >= shelfAtoGPos.x - 75.0f*3.0f/2.0f && mousePosition.x <= shelfAtoGPos.x + 75.0f*3.0f/2.0f &&
+                    mousePosition.y >= shelfAtoGPos.y - 75.0f/2.0f && mousePosition.y <= shelfAtoGPos.y + 75.0f/2.0f){
+                    setCloseupShelfAtoG(true);
+                }
+                // shelf H to M
+                else if (mousePosition.x >= shelfHtoMPos.x - 75.0f*3.0f/2.0f && mousePosition.x <= shelfHtoMPos.x + 75.0f*3.0f/2.0f &&
+                    mousePosition.y >= shelfHtoMPos.y - 75.0f/2.0f && mousePosition.y <= shelfHtoMPos.y + 75.0f/2.0f){
+                    setCloseupShelfHtoM(true);
+                }
+                // shelf N to S
+                else if (mousePosition.x >= shelfNtoSPos.x - 75.0f*3.0f/2.0f && mousePosition.x <= shelfNtoSPos.x + 75.0f*3.0f/2.0f &&
+                    mousePosition.y >= shelfNtoSPos.y - 75.0f/2.0f && mousePosition.y <= shelfNtoSPos.y + 75.0f/2.0f){
+                    setCloseupShelfNtoS(true);
+                }
+                // shelf T to Z
+                else if (mousePosition.x >= shelfTtoZPos.x - 75.0f*3.0f/2.0f && mousePosition.x <= shelfTtoZPos.x + 75.0f*3.0f/2.0f &&
+                    mousePosition.y >= shelfTtoZPos.y - 75.0f/2.0f && mousePosition.y <= shelfTtoZPos.y + 75.0f/2.0f){
+                    setCloseupShelfTtoZ(true);
+                }
+                else {
+                    Vector2 paintingPos = mGameState.painting->getPosition();
+
+                    // clicking on the painting
+                    if (mousePosition.x >= paintingPos.x - 112.5f/2.0f && mousePosition.x <= paintingPos.x + 112.5f/2.0f &&
+                        mousePosition.y >= paintingPos.y - 150.0f/2.0f && mousePosition.y <= paintingPos.y + 150.0f/2.0f){
+                        Direction paintingDir = mGameState.painting->getDirection();
+                        Direction newPaintingDir = static_cast<Direction>(PAINT1 + ((paintingDir - PAINT1 + 1) % 4));
+                        mGameState.painting->setDirection(newPaintingDir);
+                    }
+                }
+            }
+            
+        }
+    }
+}
+
 void LevelA::shutdown()
 {
     delete mGameState.player;

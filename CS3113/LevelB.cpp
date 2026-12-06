@@ -72,6 +72,10 @@ void LevelB::render()
     mGameState.map->render();
 }
 
+void LevelB::processInput(){
+    
+}
+
 void LevelB::shutdown()
 {
     delete mGameState.player;

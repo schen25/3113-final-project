@@ -39,6 +39,7 @@ public:
     void update(float deltaTime) override;
     void render() override;
     void shutdown() override;
+    void processInput() override;
 };
 
 #endif // LEVELA_H

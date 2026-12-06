@@ -58,6 +58,7 @@ public:
     virtual void update(float deltaTime) = 0;
     virtual void render() = 0;
     virtual void shutdown() = 0;
+    virtual void processInput() = 0;
 
     void setCloseupShelfAtoG(bool newVal) { 
         mGameState.closeupShelfAtoG = newVal; 
