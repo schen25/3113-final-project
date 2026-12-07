@@ -99,7 +99,10 @@ bool Map::isSolidTileAt(Vector2 position, float *xOverlap, float *yOverlap)
         return false;
 
     int tile = mLevelData[tileYIndex * mMapColumns + tileXIndex];
-    if (tile == 0 || tile == 5) return false;
+    if (tile == 0 || tile == 5 
+        || tile == 19 || tile == 27
+        || tile == 28 || tile == 29 || tile == 30
+        || tile == 31 || tile == 32 || tile == 33) return false;
 
     float tileCentreX = mLeftBoundary + tileXIndex * mTileSize + mTileSize / 2.0f;
     float tileCentreY = mTopBoundary + tileYIndex * mTileSize + mTileSize / 2.0f;

@@ -65,10 +65,10 @@ void initialise()
     gShader.load("shaders/vertex.glsl", "shaders/fragment.glsl");
 
     gLevels[MENU] = new Menu(ORIGIN, "#7e4544");
-    gLevels[LEVEL_A] = new LevelA(ORIGIN, "#7e4544");
-    gLevels[LEVEL_B] = new LevelB(ORIGIN, "#011627");
+    gLevels[LEVEL_A] = new LevelA(ORIGIN, "#2c262b");
+    gLevels[LEVEL_B] = new LevelB(ORIGIN, "#2c262b");
 
-    switchToScene(gLevels[MENU]);
+    switchToScene(gLevels[LEVEL_B]);
 
     gCamera.offset   = ORIGIN;
     gCamera.rotation = 0.0f;
@@ -117,6 +117,11 @@ void update()
                 cameraTarget = ORIGIN;
             }
             else if (gCurrentScene->getState().dialogueBox->isActive()){
+                cameraTarget = gCurrentScene->getState().npc->getPosition();
+            }
+        }
+        if (gCurrentScene==gLevels[LEVEL_B]){
+             if (gCurrentScene->getState().dialogueBox->isActive()){
                 cameraTarget = gCurrentScene->getState().npc->getPosition();
             }
         }

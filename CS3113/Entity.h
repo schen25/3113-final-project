@@ -4,7 +4,9 @@
 #include "Map.h"
 
 enum Direction  { LEFT, UP, RIGHT, DOWN,         // For walking      
-                  PAINT1, PAINT2, PAINT3, PAINT4 // For painting changes
+                  PAINT1, PAINT2, PAINT3, PAINT4, // For painting changes
+                  FISH1, FISH2, FISH3, FISH4, FISH5, // For fish crate changes
+                  SLEEP // For the cat
                 }; 
 enum EntityStatus { ACTIVE, INACTIVE                    };
 enum EntityType   { PLAYER, 
@@ -18,8 +20,11 @@ enum EntityType   { PLAYER,
                     OPEN_BOOK_CLOSEUP, 
                     OPEN_BOOK_X, 
                     KEY,
-                    DIALOGUE_BOX };
-enum AIType       { WANDERER, FOLLOWER, INTERLOCUTOR             };
+                    DIALOGUE_BOX,
+                    CRATE,
+                    FISH_CRATE,
+                    CAT };
+enum AIType       { WANDERER, FOLLOWER, INTERLOCUTOR, IDLER, LERPER };
 enum AIState      { WALKING, IDLE, FOLLOWING, WAITING            };
 
 class Entity
@@ -50,6 +55,7 @@ private:
 
     int   mSpeed;
     float mAngle;
+    float mLerpFactor = 0.0f;
 
     bool mIsCollidingTop    = false;
     bool mIsCollidingBottom = false;
@@ -81,10 +87,11 @@ private:
     }
 
     void animate(float deltaTime);
-    void AIActivate(Entity *target);
+    void AIActivate(Entity *target, float deltaTime);
     void AIWander();
     void AIFollow(Entity *target);
     void AISpeak(Entity *target);
+    void AILerp(Entity *target, float deltaTime);
 
 public:
     static constexpr int   DEFAULT_SIZE          = 250;
@@ -129,6 +136,12 @@ public:
         Map    *map,
         Entity *collidableEntities,
         int     collisionCheckCount
+    );
+    void update(
+        float   deltaTime,
+        Entity *player,
+        Map    *map,
+        std::vector<Entity*> collidableEntities
     );
     void render();
     void normaliseMovement() { Normalise(&mMovement); }
@@ -208,6 +221,8 @@ public:
         { mAIType = newType;                       }
     void setCurrentFrameIndex(int i)
         { mCurrentFrameIndex = i;                  }
+    void setLerpFactor(float newLerpFactor)
+        { mLerpFactor = newLerpFactor;              }
 };
 
 #endif // ENTITY_H

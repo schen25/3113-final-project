@@ -26,6 +26,10 @@ struct GameState
     Entity *greenKey = nullptr;
     Entity *blueKey = nullptr;
 
+    std::vector<Entity*> collidables;
+    Entity *fishCrate = nullptr;
+    Entity *cat = nullptr;
+
     bool closeupShelfAtoG = false;
     bool closeupShelfHtoM = false;
     bool closeupShelfNtoS = false;
@@ -35,6 +39,7 @@ struct GameState
     bool claimedYellowKey = false;
     bool claimedGreenKey = false;
     bool claimedBlueKey = false;
+    bool claimedFish = false;
 
     Music bgm;
     Sound collectSound;

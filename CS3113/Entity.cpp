@@ -107,6 +107,13 @@ void Entity::checkCollisionY(
                 mPosition.y     += yOverlap;
                 mVelocity.y      = 0;
                 mIsCollidingTop  = true;
+
+                if (collidableEntity -> mEntityType == FISH_CRATE &&
+                    collidableEntity -> mDirection == FISH5){
+                        collidableEntity->setAIType(LERPER);
+                        collidableEntity->setAIState(IDLE);
+                        collidableEntity->setLerpFactor(5.0f);
+                }
             }
         }
     }
@@ -277,7 +284,8 @@ void Entity::AIFollow(Entity *target)
     switch (mAIState)
     {
     case IDLE:
-        if (Vector2Distance(mPosition, target->getPosition()) < 250.0f)
+        if (Vector2Distance(mPosition, target->getPosition()) < 250.0f && 
+            Vector2Distance(mPosition, target->getPosition()) > 30.0f)
             mAIState = WALKING;
         break;
 
@@ -310,7 +318,25 @@ void Entity::AISpeak(Entity *target){
     }
 }
 
-void Entity::AIActivate(Entity *target)
+void Entity::AILerp(Entity *target, float deltaTime)
+{
+    // Your code goes here.
+    switch (mAIState){
+        case IDLE:
+            if (Vector2Distance(mPosition, target->getPosition()) < 250.0f) mAIState = FOLLOWING;
+            break;
+        case FOLLOWING:
+            mPosition.x += (target->getPosition().x-mPosition.x)*mLerpFactor*deltaTime;
+            mPosition.y += (target->getPosition().y-mPosition.y)*mLerpFactor*deltaTime;
+            if (!(mPosition.x < target->getPosition().x - 2.50f || mPosition.x > target->getPosition().x + 2.50f))
+                mAIState = IDLE;
+            break;
+        default:
+            break;
+    }
+}
+
+void Entity::AIActivate(Entity *target, float deltaTime)
 {
     switch (mAIType)
     {
@@ -325,7 +351,9 @@ void Entity::AIActivate(Entity *target)
     case INTERLOCUTOR:
         AISpeak(target);
         break;
-
+    case LERPER:
+        AILerp(target, deltaTime);
+        break;
     default:
         break;
     }
@@ -341,33 +369,82 @@ void Entity::update(
 {
     if (mEntityStatus == INACTIVE) return;
 
-    if (mEntityType == NPC) AIActivate(player);
+    if (mEntityType == NPC || mEntityType == CAT || (mEntityType == FISH_CRATE && mAIType == LERPER)) AIActivate(player, deltaTime);
 
-    resetColliderFlags();
+    if (mAIType != LERPER){
+        resetColliderFlags();
 
-    mVelocity.x = mMovement.x * mSpeed;
-    mVelocity.y = mMovement.y * mSpeed;
+        mVelocity.x = mMovement.x * mSpeed;
+        mVelocity.y = mMovement.y * mSpeed;
 
-    mVelocity.x += mAcceleration.x * deltaTime;
-    mVelocity.y += mAcceleration.y * deltaTime;
+        mVelocity.x += mAcceleration.x * deltaTime;
+        mVelocity.y += mAcceleration.y * deltaTime;
 
-    // ––––– JUMPING ––––– //
-    if (mIsJumping)
-    {
-        mIsJumping   = false;
-        mVelocity.y -= mJumpingPower;
+        // ––––– JUMPING ––––– //
+        if (mIsJumping)
+        {
+            mIsJumping   = false;
+            mVelocity.y -= mJumpingPower;
+        }
+
+        mPosition.y += mVelocity.y * deltaTime;
+        checkCollisionY(collidableEntities, collisionCheckCount);
+        checkCollisionY(map);
+
+        mPosition.x += mVelocity.x * deltaTime;
+        checkCollisionX(collidableEntities, collisionCheckCount);
+        checkCollisionX(map);
+
+        if (mTextureType == ATLAS && GetLength(mMovement) != 0)
+            animate(deltaTime);
+    }
+}
+
+
+// vector version
+void Entity::update(
+    float   deltaTime,
+    Entity *player,
+    Map    *map,
+    std::vector<Entity*> collidableEntities
+)
+{
+    if (mEntityStatus == INACTIVE) return;
+
+    if (mEntityType == NPC || mEntityType == CAT || (mEntityType == FISH_CRATE && mAIType == LERPER)) AIActivate(player, deltaTime);
+
+    if (mAIType != LERPER){
+        resetColliderFlags();
+
+        mVelocity.x = mMovement.x * mSpeed;
+        mVelocity.y = mMovement.y * mSpeed;
+
+        mVelocity.x += mAcceleration.x * deltaTime;
+        mVelocity.y += mAcceleration.y * deltaTime;
+
+        // ––––– JUMPING ––––– //
+        if (mIsJumping)
+        {
+            mIsJumping   = false;
+            mVelocity.y -= mJumpingPower;
+        }
+
+        mPosition.y += mVelocity.y * deltaTime;
+        for (size_t i = 0; i < collidableEntities.size(); i++){
+            checkCollisionY(collidableEntities[i], 1);
+        }
+        checkCollisionY(map);
+
+        mPosition.x += mVelocity.x * deltaTime;
+        for (size_t i = 0; i < collidableEntities.size(); i++){
+            checkCollisionX(collidableEntities[i], 1);
+        }
+        checkCollisionX(map);
+
+        if (mTextureType == ATLAS && GetLength(mMovement) != 0)
+            animate(deltaTime);
     }
 
-    mPosition.y += mVelocity.y * deltaTime;
-    checkCollisionY(collidableEntities, collisionCheckCount);
-    checkCollisionY(map);
-
-    mPosition.x += mVelocity.x * deltaTime;
-    checkCollisionX(collidableEntities, collisionCheckCount);
-    checkCollisionX(map);
-
-    if (mTextureType == ATLAS && GetLength(mMovement) != 0)
-        animate(deltaTime);
 }
 
 void Entity::render()

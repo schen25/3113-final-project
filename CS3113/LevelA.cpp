@@ -22,7 +22,7 @@ void LevelA::initialise()
         (unsigned int *) mLevelData, // grid data
         "assets/map.png",   // texture filepath
         TILE_DIMENSION,              // tile size
-        3, 7,                        // texture cols & rows
+        3, 11,                        // texture cols & rows
         mOrigin                      // in-game origin
     );
 
@@ -39,7 +39,7 @@ void LevelA::initialise()
     mGameState.player = new Entity(
         { mOrigin.x - (LEVEL_WIDTH / 2.0f - 2.0f)*TILE_DIMENSION, mOrigin.y + (LEVEL_HEIGHT / 2.0f - 2.0f)*TILE_DIMENSION},  // position
         { 70.0f * sizeRatio, 70.0f },                // scale
-        "assets/playerSprite.png",                   // texture file address
+        "assets/playerSprite.png",                   // from https://opengameart.org/content/rpg-character-sprites
         ATLAS,                                       // single image or atlas?
         { 3, 4 },                                    // atlas dimensions
         playerAnimationAtlas,                        // actual atlas
@@ -62,7 +62,7 @@ void LevelA::initialise()
     mGameState.npc = new Entity(
         { mOrigin.x + (LEVEL_WIDTH / 2.0f - 5.0f)*TILE_DIMENSION, mOrigin.y - (LEVEL_HEIGHT / 2.0f - 3.5f)*TILE_DIMENSION},  // position
         { 70.0f * sizeRatio, 70.0f },             // scale
-        "assets/npcSprite.png",                   // texture file address
+        "assets/npcSprite.png",                   // from https://opengameart.org/content/rpg-character-sprites
         ATLAS,                                    // single image or atlas?
         { 3, 4 },                                 // atlas dimensions
         npcAnimationAtlas,                          // actual atlas
@@ -351,8 +351,8 @@ void LevelA::processInput(){
 
                 if (mGameState.closeupOpenBook){
                     // if the close button (for open book) is pressed
-                    if (mousePosition.x >= ORIGIN.x - SCREEN_WIDTH/2.0f + 130 && mousePosition.x <= ORIGIN.x - SCREEN_WIDTH/2.0f + 170 &&
-                        mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 50 && mousePosition.y <= ORIGIN.y - SCREEN_HEIGHT/2.0f + 90){
+                    if (mousePosition.x >= mOrigin.x - SCREEN_WIDTH/2.0f + 130 && mousePosition.x <= mOrigin.x - SCREEN_WIDTH/2.0f + 170 &&
+                        mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 50 && mousePosition.y <= mOrigin.y - SCREEN_HEIGHT/2.0f + 90){
                         setCloseupOpenBook(false);
 
                         mGameState.redKey->deactivate();
@@ -362,73 +362,73 @@ void LevelA::processInput(){
                     }
                     // if player clicks on red key
                     else if (mGameState.redKey->isActive() && 
-                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
-                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                            mousePosition.x >= mOrigin.x + 100.0f && mousePosition.x <= mOrigin.x + 200.0f &&
+                            mousePosition.y >= mOrigin.y - 100.0f && mousePosition.y <= mOrigin.y + 100.0f){
                         PlaySound(mGameState.collectSound);
                          claimRedKey();
                     }
                     // if player clicks on yellow key
                     else if (mGameState.yellowKey->isActive() && 
-                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
-                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                            mousePosition.x >= mOrigin.x + 100.0f && mousePosition.x <= mOrigin.x + 200.0f &&
+                            mousePosition.y >= mOrigin.y - 100.0f && mousePosition.y <= mOrigin.y + 100.0f){
                         PlaySound(mGameState.collectSound);
                          claimYellowKey();
                     }
                     // if player clicks on green key
                     else if (mGameState.greenKey->isActive() && 
-                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
-                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                            mousePosition.x >= mOrigin.x + 100.0f && mousePosition.x <= mOrigin.x + 200.0f &&
+                            mousePosition.y >= mOrigin.y - 100.0f && mousePosition.y <= mOrigin.y + 100.0f){
                         PlaySound(mGameState.collectSound);
                          claimGreenKey();
                     }
                     // if player clicks on blue key
                     else if (mGameState.blueKey->isActive() && 
-                            mousePosition.x >= ORIGIN.x + 100.0f && mousePosition.x <= ORIGIN.x + 200.0f &&
-                            mousePosition.y >= ORIGIN.y - 100.0f && mousePosition.y <= ORIGIN.y + 100.0f){
+                            mousePosition.x >= mOrigin.x + 100.0f && mousePosition.x <= mOrigin.x + 200.0f &&
+                            mousePosition.y >= mOrigin.y - 100.0f && mousePosition.y <= mOrigin.y + 100.0f){
                         PlaySound(mGameState.collectSound);
                          claimBlueKey();
                     }
                 }
                 // if the close button (for the shelf closeup) is pressed
-                else if (mousePosition.x >= ORIGIN.x - SCREEN_WIDTH/2.0f + 10 && mousePosition.x <= ORIGIN.x - SCREEN_WIDTH/2.0f + 50 &&
-                    mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y - SCREEN_HEIGHT/2.0f + 50){
+                else if (mousePosition.x >= mOrigin.x - SCREEN_WIDTH/2.0f + 10 && mousePosition.x <= mOrigin.x - SCREEN_WIDTH/2.0f + 50 &&
+                    mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= mOrigin.y - SCREEN_HEIGHT/2.0f + 50){
                     setCloseupShelfAtoG(false);
                     setCloseupShelfHtoM(false);
                     setCloseupShelfNtoS(false);
                     setCloseupShelfTtoZ(false);
                 }
                 // if book is pressed
-                else if (mousePosition.x >= ORIGIN.x - SCREEN_WIDTH/2.0f + 10 && mousePosition.x <= ORIGIN.x + SCREEN_WIDTH/2.0f + 10 &&
-                mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){
+                else if (mousePosition.x >= mOrigin.x - SCREEN_WIDTH/2.0f + 10 && mousePosition.x <= mOrigin.x + SCREEN_WIDTH/2.0f + 10 &&
+                mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= mOrigin.y + SCREEN_HEIGHT/2.0f - 10){
                     setCloseupOpenBook(true);
                     PlaySound(mGameState.pageSound);
 
                     // if green O book is pressed
                     if (mGameState.closeupShelfNtoS &&
-                            mousePosition.x >= ORIGIN.x - 100.0f && mousePosition.x <= ORIGIN.x &&
-                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            mousePosition.x >= mOrigin.x - 100.0f && mousePosition.x <= mOrigin.x &&
+                            mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= mOrigin.y + SCREEN_HEIGHT/2.0f - 10){ 
                             // show the key if it hasn't been discovered yet
                             if (!mGameState.claimedGreenKey)mGameState.greenKey->activate();
                     }
                     // if blue U book is pressed
                     else if (mGameState.closeupShelfTtoZ &&
-                            mousePosition.x >= ORIGIN.x - 300.0f && mousePosition.x <= ORIGIN.x - 200.0f &&
-                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            mousePosition.x >= mOrigin.x - 300.0f && mousePosition.x <= mOrigin.x - 200.0f &&
+                            mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= mOrigin.y + SCREEN_HEIGHT/2.0f - 10){ 
                             // show the key if it hasn't been discovered yet
                             if (!mGameState.claimedBlueKey)mGameState.blueKey->activate();
                     }
                     // if red V book is pressed
                     else if (mGameState.closeupShelfTtoZ &&
-                            mousePosition.x >= ORIGIN.x - 200.0f && mousePosition.x <= ORIGIN.x - 100.0f &&
-                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            mousePosition.x >= mOrigin.x - 200.0f && mousePosition.x <= mOrigin.x - 100.0f &&
+                            mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= mOrigin.y + SCREEN_HEIGHT/2.0f - 10){ 
 
                             // show the key if it hasn't been discovered yet
                             if (!mGameState.claimedRedKey)mGameState.redKey->activate();
                     }
                     // if yellow/orange X book is pressed
                     else if (mGameState.closeupShelfTtoZ &&
-                            mousePosition.x >= ORIGIN.x + 300.0f && mousePosition.x <= ORIGIN.x + 400.0f &&
-                            mousePosition.y >= ORIGIN.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= ORIGIN.y + SCREEN_HEIGHT/2.0f - 10){ 
+                            mousePosition.x >= mOrigin.x + 300.0f && mousePosition.x <= mOrigin.x + 400.0f &&
+                            mousePosition.y >= mOrigin.y - SCREEN_HEIGHT/2.0f + 10 && mousePosition.y <= mOrigin.y + SCREEN_HEIGHT/2.0f - 10){ 
                             // show the key if it hasn't been discovered yet
                             if (!mGameState.claimedYellowKey)mGameState.yellowKey->activate();
                     }
@@ -436,13 +436,13 @@ void LevelA::processInput(){
             }
             else { // currently outside closeup view
                 // get absolute mouse position based on whole map
-                mousePosition.x -= ORIGIN.x - mGameState.player->getPosition().x;
-                mousePosition.y -= ORIGIN.y - mGameState.player->getPosition().y;
+                mousePosition.x -= mOrigin.x - mGameState.player->getPosition().x;
+                mousePosition.y -= mOrigin.y - mGameState.player->getPosition().y;
                 
-                Vector2 shelfAtoGPos = { ORIGIN.x -75.0f*2.0f, ORIGIN.y-75.0f*1.5f};
-                Vector2 shelfHtoMPos = { ORIGIN.x +75.0f*3.0f, ORIGIN.y-75.0f*1.5f};
-                Vector2 shelfNtoSPos = { ORIGIN.x -75.0f*2.0f, ORIGIN.y+75.0f*1.5f};
-                Vector2 shelfTtoZPos = { ORIGIN.x +75.0f*3.0f, ORIGIN.y+75.0f*1.5f};
+                Vector2 shelfAtoGPos = { mOrigin.x -75.0f*2.0f, mOrigin.y-75.0f*1.5f};
+                Vector2 shelfHtoMPos = { mOrigin.x +75.0f*3.0f, mOrigin.y-75.0f*1.5f};
+                Vector2 shelfNtoSPos = { mOrigin.x -75.0f*2.0f, mOrigin.y+75.0f*1.5f};
+                Vector2 shelfTtoZPos = { mOrigin.x +75.0f*3.0f, mOrigin.y+75.0f*1.5f};
 
                 // shelf A to G
                 if (mousePosition.x >= shelfAtoGPos.x - 75.0f*3.0f/2.0f && mousePosition.x <= shelfAtoGPos.x + 75.0f*3.0f/2.0f &&
