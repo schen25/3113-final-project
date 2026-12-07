@@ -1,7 +1,7 @@
 #ifndef SHADER_PROGRAM_H
 #define SHADER_PROGRAM_H
 
-#include "LevelB.h"
+#include "Win.h"
 
 class ShaderProgram
 {

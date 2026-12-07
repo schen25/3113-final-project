@@ -9,12 +9,13 @@ void LevelA::initialise()
 {
     mGameState.nextSceneID = NO_SCENE;
 
-    mGameState.bgm = LoadMusicStream("assets/game/04 - Silent Forest.wav");
+    mGameState.bgm = LoadMusicStream("assets/MapleLeafRag.mp3");
     SetMusicVolume(mGameState.bgm, 0.33f);
     PlayMusicStream(mGameState.bgm);
 
     mGameState.collectSound = LoadSound("assets/collect.wav"); // from https://opengameart.org/content/plingy-coin
     mGameState.pageSound = LoadSound("assets/pageSound.wav"); // from https://opengameart.org/content/page-turning-sfx-sound-effect
+    mGameState.walkSound = LoadSound("assets/walkingSound.mp3"); // from https://pixabay.com/sound-effects/film-special-effects-footstep-1-83098/
 
     /* ----------- MAP ----------- */
     mGameState.map = new Map(
@@ -224,6 +225,11 @@ void LevelA::initialise()
 void LevelA::update(float deltaTime)
 {
     UpdateMusicStream(mGameState.bgm);
+
+    if (fabs(mGameState.player->getMovement().x) > 0.0f ||
+        fabs(mGameState.player->getMovement().y) > 0.0f){
+        if (!IsSoundPlaying(mGameState.walkSound)) PlaySound(mGameState.walkSound);
+    }
 
     mGameState.player->update(
         deltaTime,      // delta time / fixed timestep
@@ -520,6 +526,16 @@ void LevelA::shutdown()
     delete mGameState.blueKey;
     mGameState.blueKey = nullptr;
 
+    mGameState.closeupShelfAtoG = false;
+    mGameState.closeupShelfHtoM = false;
+    mGameState.closeupShelfNtoS = false;
+    mGameState.closeupShelfTtoZ = false;
+    mGameState.closeupOpenBook = false;
+    mGameState.claimedRedKey = false;
+    mGameState.claimedYellowKey = false;
+    mGameState.claimedGreenKey = false;
+    mGameState.claimedBlueKey = false;
+    mGameState.claimedFish = false;
 
     UnloadMusicStream(mGameState.bgm);
     mGameState.bgm = {};
@@ -527,4 +543,6 @@ void LevelA::shutdown()
     mGameState.collectSound = {};
     UnloadSound(mGameState.pageSound);
     mGameState.pageSound = {};
+    UnloadSound(mGameState.walkSound);
+    mGameState.walkSound = {};
 }

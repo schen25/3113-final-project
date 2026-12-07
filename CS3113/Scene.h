@@ -27,8 +27,13 @@ struct GameState
     Entity *blueKey = nullptr;
 
     std::vector<Entity*> collidables;
+    Entity *crate = nullptr;
     Entity *fishCrate = nullptr;
     Entity *cat = nullptr;
+
+    Entity *webShelf = nullptr;
+    Entity *soap = nullptr;
+    Entity *bird = nullptr;
 
     bool closeupShelfAtoG = false;
     bool closeupShelfHtoM = false;
@@ -40,10 +45,18 @@ struct GameState
     bool claimedGreenKey = false;
     bool claimedBlueKey = false;
     bool claimedFish = false;
+    bool appearedYellowKey = false;
+    bool kickedCrate = false;
+    bool claimedSoap = false;
+    bool closeupWebShelf = false;
+    bool collidedBird = false;
 
     Music bgm;
     Sound collectSound;
     Sound pageSound;
+    Sound crushSound;
+    Sound walkSound;
+    Sound winSound;
 
     SceneID nextSceneID;
 };
@@ -122,6 +135,18 @@ public:
         }
     }
 
+    void setCloseupWebShelf(bool newVal){
+        mGameState.closeupWebShelf = newVal; 
+        if (newVal) {
+            mGameState.webShelf -> activate();
+            mGameState.shelfX -> activate();
+        }
+        else {
+            mGameState.webShelf -> deactivate();
+            mGameState.shelfX -> deactivate();
+        }
+    }
+
     void claimRedKey(){
         mGameState.claimedRedKey = true;
         mGameState.redKey -> deactivate();
@@ -140,6 +165,11 @@ public:
     void claimBlueKey(){
         mGameState.claimedBlueKey = true;
         mGameState.blueKey -> deactivate();
+    }
+
+    void claimSoap(){
+        mGameState.claimedSoap = true;
+        mGameState.soap -> deactivate();
     }
 
     GameState   getState()           const { return mGameState;       }

@@ -15,7 +15,7 @@
 
 enum AppStatus   { TERMINATED, RUNNING         };
 enum TextureType { SINGLE, ATLAS               };
-enum SceneID     { NO_SCENE = -1, MENU, LEVEL_A, LEVEL_B };
+enum SceneID     { NO_SCENE = -1, MENU, LEVEL_A, LEVEL_B, LEVEL_C, WIN_SCREEN };
 
 constexpr int SCREEN_WIDTH  = 1000,
               SCREEN_HEIGHT = 600,

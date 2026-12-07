@@ -9,11 +9,13 @@ void LevelB::initialise()
 {
     mGameState.nextSceneID = NO_SCENE;
 
-    mGameState.bgm = LoadMusicStream("assets/game/04 - Silent Forest.wav");
+    mGameState.bgm = LoadMusicStream("assets/MapleLeafRag.mp3");
     SetMusicVolume(mGameState.bgm, 0.33f);
     PlayMusicStream(mGameState.bgm);
 
-    mGameState.collectSound = LoadSound("assets/collect.wav");
+    mGameState.collectSound = LoadSound("assets/collect.wav"); // from https://opengameart.org/content/plingy-coin
+    mGameState.walkSound = LoadSound("assets/walkingSound.mp3"); // from https://pixabay.com/sound-effects/film-special-effects-footstep-1-83098/
+    mGameState.crushSound = LoadSound("assets/hitNoise.wav");
 
     /* ----------- MAP ----------- */
     mGameState.map = new Map(
@@ -51,35 +53,15 @@ void LevelB::initialise()
     });
 
     /* ============ COLLIDABLE ENTITIES ============ */
-    /* ----------- MOVABLE CRATES ----------- */
-    for (int i = 0; i < 6; i++){
-        mGameState.collidables.push_back(new Entity(
-            { mOrigin.x, mOrigin.y},                // position
-            { TILE_DIMENSION, TILE_DIMENSION},      // scale
-            "assets/crate.png",                     // texture file address
-            CRATE                                   // entity type
-        ));
-    }
+    /* ----------- MOVABLE CRATE ----------- */
+    mGameState.crate = new Entity(
+        { mOrigin.x - 3.0f*TILE_DIMENSION, mOrigin.y - 0.5f*TILE_DIMENSION},                // position
+        { TILE_DIMENSION, TILE_DIMENSION},      // scale
+        "assets/crate.png",                     // texture file address
+        CRATE                                   // entity type
+    );
 
-    for (int i = 0; i < 3; i++){ // position the first 3 crates
-        mGameState.collidables[i]->setPosition({
-            mOrigin.x - 4.0f*TILE_DIMENSION,
-            mOrigin.y + 0.5f*TILE_DIMENSION - i*TILE_DIMENSION
-        });
-    }
-    
-    for (int i = 0; i < 2; i++){ // position the next 2 crates
-        mGameState.collidables[i + 3]->setPosition({
-            mOrigin.x - 3.0f*TILE_DIMENSION + i*TILE_DIMENSION,
-            mOrigin.y - 0.5f*TILE_DIMENSION
-        });
-    }
-
-    mGameState.collidables[5]->setPosition({ // position last crate
-        mOrigin.x + 4.0f*TILE_DIMENSION,
-        mOrigin.y - 1.5f*TILE_DIMENSION
-    });
-
+    mGameState.collidables.push_back(mGameState.crate);
 
     /* ----------- NPC ----------- */
     std::map<Direction, std::vector<int>> npcAnimationAtlas = {
@@ -110,6 +92,25 @@ void LevelB::initialise()
 
     mGameState.collidables.push_back(mGameState.npc); // add to collidable entities
 
+    
+    /* ----------- KEY ------------------- */
+    sizeRatio = 48.0f / 64.0f;
+
+    mGameState.yellowKey = new Entity(
+        { mOrigin.x + (LEVEL_WIDTH / 2.0f - 4.0f)*TILE_DIMENSION, mOrigin.y + (LEVEL_HEIGHT / 2.0f - 3.5f)*TILE_DIMENSION},  // position
+        { 75.0f * sizeRatio, 75.0f },            // scale
+        "assets/yellowKey.png", // texture file address
+        LEVEL_2_KEY            // entity type
+    );
+
+    mGameState.yellowKey->setColliderDimensions({
+        mGameState.yellowKey->getScale().x / 1.5f,
+        mGameState.yellowKey->getScale().y / 3.0f
+    });
+
+
+    mGameState.yellowKey -> deactivate();
+    mGameState.collidables.push_back(mGameState.yellowKey);
 
     /* ----------- CAT ----------- */
     std::map<Direction, std::vector<int>> catAnimationAtlas = {
@@ -138,6 +139,8 @@ void LevelB::initialise()
 
     mGameState.cat->setAIType(IDLER);
     mGameState.cat->setAIState(IDLE);
+
+    mGameState.cat->setSpeed(mGameState.player->getSpeed()/1.5f);
 
     mGameState.collidables.push_back(mGameState.cat); // add to collidable entities
 
@@ -178,6 +181,10 @@ void LevelB::initialise()
 void LevelB::update(float deltaTime)
 {
     UpdateMusicStream(mGameState.bgm);
+    if (fabs(mGameState.player->getMovement().x) > 0.0f ||
+        fabs(mGameState.player->getMovement().y) > 0.0f){
+        if (!IsSoundPlaying(mGameState.walkSound)) PlaySound(mGameState.walkSound);
+    }
 
     mGameState.player->update(
         deltaTime,      // delta time / fixed timestep
@@ -210,15 +217,59 @@ void LevelB::update(float deltaTime)
         0
     );
 
+    mGameState.crate->update(
+        deltaTime,
+        mGameState.player,
+        mGameState.map,
+        nullptr,
+        0
+    );
+
     if (mGameState.fishCrate->getAIType() == LERPER &&
         !mGameState.claimedFish){
             mGameState.claimedFish = true;
             mGameState.collidables.pop_back();
+            mGameState.cat->setAIType(FOLLOWER);
+    }
+
+    if (mGameState.cat->getAIType() == FOLLOWER
+        && !mGameState.appearedYellowKey){
+        mGameState.yellowKey->activate();
+        mGameState.appearedYellowKey = true;
+    }
+
+    if (mGameState.cat->getAIType() == FOLLOWER
+        && mGameState.appearedYellowKey
+        && !mGameState.claimedYellowKey){
+        if (!(mGameState.yellowKey->isActive())){
+            mGameState.claimedYellowKey = true;
+            PlaySound(mGameState.collectSound);
+            mGameState.fishCrate->deactivate();
+            mGameState.cat->setAIType(IDLER);
+            mGameState.cat->setAIState(IDLE);
+            // mGameState.cat->setDirection(SLEEP);
+            mGameState.cat->setCurrentFrameIndex(0);
+        }
+    }
+
+    if (mGameState.crate -> getPosition().x <= mOrigin.x - 4.9f*TILE_DIMENSION){
+        mGameState.kickedCrate = true;
+    }
+
+    if (mGameState.kickedCrate && mGameState.claimedYellowKey){
+        mLevelData[6*LEVEL_WIDTH + 6] = 19;
+        if (mGameState.player->isCollidingOpenDoor()){
+            mGameState.nextSceneID = LEVEL_C;
+        }
     }
 
     if (mGameState.player->getVelocity().x == 0 &&
         mGameState.player->getVelocity().y == 0){
         mGameState.player->setCurrentFrameIndex(0);
+    }
+    if (mGameState.cat->getVelocity().x == 0 &&
+        mGameState.cat->getVelocity().y == 0){
+        mGameState.cat->setCurrentFrameIndex(0);
     }
 }
 
@@ -231,6 +282,7 @@ void LevelB::render()
     mGameState.player->render();
     mGameState.fishCrate->render();
     mGameState.dialogueBox->render();
+    mGameState.yellowKey->render();
 
     for (int i = 0; i < mGameState.collidables.size(); i++){ 
         mGameState.collidables[i]->render();
@@ -258,6 +310,7 @@ void LevelB::render()
 
 void LevelB::processInput(){
     mGameState.player->resetMovement();
+    mGameState.cat->resetMovement();
     Vector2 mousePosition = GetMousePosition();
 
     if (!(mGameState.dialogueBox->isActive())){
@@ -301,6 +354,7 @@ void LevelB::processInput(){
             Direction fishCrateDir = mGameState.fishCrate->getDirection();
             Direction newFishCrateDir = static_cast<Direction>(fishCrateDir + 1);
             mGameState.fishCrate->setDirection(newFishCrateDir);
+            PlaySound(mGameState.crushSound);
             if (newFishCrateDir == FISH5){ // set collider dimensions
                     mGameState.fishCrate->setColliderDimensions({
                         mGameState.fishCrate->getScale().x / 2.0f,
@@ -314,6 +368,7 @@ void LevelB::processInput(){
 
 void LevelB::shutdown()
 {
+
     delete mGameState.player;
     mGameState.player = nullptr;
     delete mGameState.npc;
@@ -353,16 +408,38 @@ void LevelB::shutdown()
 
     delete mGameState.fishCrate;
     mGameState.fishCrate = nullptr;
+    delete mGameState.cat;
+    mGameState.cat = nullptr;
+    delete mGameState.crate;
+    mGameState.crate = nullptr;
 
-    for (size_t i = 0; i < mGameState.collidables.size(); i++){
-        delete mGameState.collidables[i];
-    }
+    mGameState.closeupShelfAtoG = false;
+    mGameState.closeupShelfHtoM = false;
+    mGameState.closeupShelfNtoS = false;
+    mGameState.closeupShelfTtoZ = false;
+    mGameState.closeupOpenBook = false;
+    mGameState.claimedRedKey = false;
+    mGameState.claimedYellowKey = false;
+    mGameState.claimedGreenKey = false;
+    mGameState.claimedBlueKey = false;
+    mGameState.claimedFish = false;
+    mGameState.appearedYellowKey = false;
+    mGameState.kickedCrate = false;
+
+    // for (size_t i = 0; i < mGameState.collidables.size(); i++){
+    //     delete mGameState.collidables[i];
+    // }
     mGameState.collidables.clear();
+
 
     UnloadMusicStream(mGameState.bgm);
     mGameState.bgm = {};
     UnloadSound(mGameState.collectSound);
     mGameState.collectSound = {};
-    UnloadSound(mGameState.pageSound);
-    mGameState.pageSound = {};
+    // UnloadSound(mGameState.pageSound);
+    // mGameState.pageSound = {};
+    UnloadSound(mGameState.crushSound);
+    mGameState.crushSound = {};
+    UnloadSound(mGameState.walkSound);
+    mGameState.walkSound = {};
 }

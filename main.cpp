@@ -67,8 +67,10 @@ void initialise()
     gLevels[MENU] = new Menu(ORIGIN, "#7e4544");
     gLevels[LEVEL_A] = new LevelA(ORIGIN, "#2c262b");
     gLevels[LEVEL_B] = new LevelB(ORIGIN, "#2c262b");
+    gLevels[LEVEL_C] = new LevelC(ORIGIN, "#2c262b");
+    gLevels[WIN_SCREEN] = new Win(ORIGIN, "#b7c17f");
 
-    switchToScene(gLevels[LEVEL_B]);
+    switchToScene(gLevels[MENU]);
 
     gCamera.offset   = ORIGIN;
     gCamera.rotation = 0.0f;
@@ -121,8 +123,16 @@ void update()
             }
         }
         if (gCurrentScene==gLevels[LEVEL_B]){
-             if (gCurrentScene->getState().dialogueBox->isActive()){
+            if (gCurrentScene->getState().dialogueBox->isActive()){
                 cameraTarget = gCurrentScene->getState().npc->getPosition();
+            }
+        }
+        if (gCurrentScene==gLevels[LEVEL_C]){
+            if (gCurrentScene->getState().dialogueBox->isActive()){
+                cameraTarget = gCurrentScene->getState().npc->getPosition();
+            }
+            if (gCurrentScene->getState().closeupWebShelf){
+                cameraTarget = ORIGIN;
             }
         }
 
@@ -140,12 +150,18 @@ void render()
 {
     BeginDrawing();
     BeginMode2D(gCamera);
-    // gShader.begin();
+    if (gCurrentScene==gLevels[LEVEL_C]){
+            gShader.begin();
 
-    // gShader.setVector2("lightPosition", gLightPosition);
-    gCurrentScene->render();
+            gShader.setVector2("lightPosition", gLightPosition);
+            gCurrentScene->render();
 
-    // gShader.end();
+            gShader.end();
+    }
+
+    else{
+        gCurrentScene->render();
+    }
     EndMode2D();
     EndDrawing();
 }

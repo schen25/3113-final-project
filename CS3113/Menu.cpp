@@ -24,10 +24,12 @@ void Menu::update(float deltaTime)
 void Menu::render()
 {
     ClearBackground(ColorFromHex(mBGColourHexCode));
-    DrawText("Untitled", 415, 180, 50, ColorFromHex("#d4a686"));
-    DrawText("Press W, A, S, D to navigate the map.", 325, 260, 20, ColorFromHex("#c1b4a6"));
-    DrawText("Press E to interact with an NPC.", 350, 290, 20, ColorFromHex("#c1b4a6"));
-    DrawText("Press ENTER to play.", 390, 320, 20, ColorFromHex("#c1b4a6"));
+    DrawText("Final Project", 355, 160, 50, ColorFromHex("#d4a686"));
+    DrawText("Escape the room. Unless you want to stay here. That's cool too.", 200, 230, 20, ColorFromHex("#c1b4a6"));
+    DrawText("Press W, A, S, D to navigate the map.", 325, 290, 20, ColorFromHex("#c1b4a6"));
+    DrawText("Press E to interact with an NPC.", 350, 320, 20, ColorFromHex("#c1b4a6"));
+    DrawText("Click to interact with objects.", 350, 350, 20, ColorFromHex("#c1b4a6"));
+    DrawText("Press ENTER to play.", 390, 380, 20, ColorFromHex("#c1b4a6"));
 }
 
 void Menu::processInput(){

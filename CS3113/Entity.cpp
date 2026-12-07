@@ -101,6 +101,14 @@ void Entity::checkCollisionY(
                 mPosition.y        -= yOverlap;
                 mVelocity.y         = 0;
                 mIsCollidingBottom  = true;
+                if (collidableEntity-> mEntityType == LEVEL_2_KEY){
+                    collidableEntity -> deactivate();
+                }
+
+                if (collidableEntity-> mEntityType == BIRD){
+                    collidableEntity->setAIType(FLYER);
+                    collidableEntity->setAIState(FLYING);
+                }
             }
             else if (mVelocity.y < 0)
             {
@@ -113,6 +121,15 @@ void Entity::checkCollisionY(
                         collidableEntity->setAIType(LERPER);
                         collidableEntity->setAIState(IDLE);
                         collidableEntity->setLerpFactor(5.0f);
+                }
+
+                if (collidableEntity-> mEntityType == LEVEL_2_KEY){
+                    collidableEntity -> deactivate();
+                }
+
+                if (collidableEntity-> mEntityType == BIRD){
+                    collidableEntity->setAIType(FLYER);
+                    collidableEntity->setAIState(FLYING);
                 }
             }
         }
@@ -153,12 +170,34 @@ void Entity::checkCollisionX(
                 mPosition.x       -= xOverlap;
                 mVelocity.x        = 0;
                 mIsCollidingRight  = true;
+
+                if (collidableEntity-> mEntityType == LEVEL_2_KEY){
+                    collidableEntity -> deactivate();
+                }
+
+                if (collidableEntity-> mEntityType == BIRD){
+                    collidableEntity->setAIType(FLYER);
+                    collidableEntity->setAIState(FLYING);
+                }
             }
             else if (mVelocity.x < 0)
             {
                 mPosition.x      += xOverlap;
                 mVelocity.x       = 0;
                 mIsCollidingLeft  = true;
+
+                if (collidableEntity->mEntityType == CRATE){ // push crate left
+                    collidableEntity->moveLeft();
+                }
+
+                if (collidableEntity-> mEntityType == LEVEL_2_KEY){
+                    collidableEntity -> deactivate();
+                }
+
+                if (collidableEntity-> mEntityType == BIRD){
+                    collidableEntity->setAIType(FLYER);
+                    collidableEntity->setAIState(FLYING);
+                }
             }
         }
     }
@@ -284,17 +323,19 @@ void Entity::AIFollow(Entity *target)
     switch (mAIState)
     {
     case IDLE:
-        if (Vector2Distance(mPosition, target->getPosition()) < 250.0f && 
-            Vector2Distance(mPosition, target->getPosition()) > 30.0f)
+        if (Vector2Distance(mPosition, target->getPosition()) < 250.0f &&
+            fabs(mPosition.x - target->getPosition().x) > 5.0f)
             mAIState = WALKING;
         break;
 
     case WALKING:
-        if (mPosition.x > target->getPosition().x)
+        if (mPosition.x > target->getPosition().x + 5.0f)
             moveLeft();
-        else
+        else if (mPosition.x < target->getPosition().x - 5.0f)
             moveRight();
-
+        else
+            mAIState = IDLE;
+        break;
     default:
         break;
     }
@@ -336,6 +377,20 @@ void Entity::AILerp(Entity *target, float deltaTime)
     }
 }
 
+void Entity::AIFly(Entity *target, float deltaTime){
+    switch (mAIState){
+        case IDLE:
+            break;
+        case FLYING:
+            moveLeft();
+            target->setPosition({target->getPosition().x, mPosition.y + 40.0f}); // so the bird is grabing the player's head
+            target->moveLeft();
+            break;
+        default:
+            break;
+    }
+}
+
 void Entity::AIActivate(Entity *target, float deltaTime)
 {
     switch (mAIType)
@@ -354,6 +409,9 @@ void Entity::AIActivate(Entity *target, float deltaTime)
     case LERPER:
         AILerp(target, deltaTime);
         break;
+    case FLYER:
+        AIFly(target, deltaTime);
+        break;
     default:
         break;
     }
@@ -369,7 +427,10 @@ void Entity::update(
 {
     if (mEntityStatus == INACTIVE) return;
 
-    if (mEntityType == NPC || mEntityType == CAT || (mEntityType == FISH_CRATE && mAIType == LERPER)) AIActivate(player, deltaTime);
+    if (mEntityType == NPC 
+        || mEntityType == CAT 
+        || (mEntityType == FISH_CRATE && mAIType == LERPER) 
+        || mEntityType == BIRD) AIActivate(player, deltaTime);
 
     if (mAIType != LERPER){
         resetColliderFlags();

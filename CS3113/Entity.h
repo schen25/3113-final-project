@@ -6,7 +6,8 @@
 enum Direction  { LEFT, UP, RIGHT, DOWN,         // For walking      
                   PAINT1, PAINT2, PAINT3, PAINT4, // For painting changes
                   FISH1, FISH2, FISH3, FISH4, FISH5, // For fish crate changes
-                  SLEEP // For the cat
+                  SLEEP, // For the cat
+                  PERCH // For bird
                 }; 
 enum EntityStatus { ACTIVE, INACTIVE                    };
 enum EntityType   { PLAYER, 
@@ -23,9 +24,13 @@ enum EntityType   { PLAYER,
                     DIALOGUE_BOX,
                     CRATE,
                     FISH_CRATE,
-                    CAT };
-enum AIType       { WANDERER, FOLLOWER, INTERLOCUTOR, IDLER, LERPER };
-enum AIState      { WALKING, IDLE, FOLLOWING, WAITING            };
+                    CAT,
+                    LEVEL_2_KEY,
+                    SOAP,
+                    WEB,
+                    BIRD };
+enum AIType       { WANDERER, FOLLOWER, INTERLOCUTOR, IDLER, LERPER, FLYER };
+enum AIState      { WALKING, IDLE, FOLLOWING, WAITING, FLYING            };
 
 class Entity
 {
@@ -92,6 +97,7 @@ private:
     void AIFollow(Entity *target);
     void AISpeak(Entity *target);
     void AILerp(Entity *target, float deltaTime);
+    void AIFly(Entity *target, float deltaTime);
 
 public:
     static constexpr int   DEFAULT_SIZE          = 250;
